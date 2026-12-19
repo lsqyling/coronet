@@ -1,5 +1,5 @@
 {
-  "name": "coronet",
+  "name": "lsqyling-coronet",
   "version-semver": "1.0.0",
   "description": "Cross-platform C++20 coroutine asynchronous I/O library with epoll, io_uring and IOCP backends",
   "homepage": "https://github.com/lsqyling/coronet",

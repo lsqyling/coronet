@@ -150,8 +150,8 @@ cmake --install build --prefix D:/dev/local # windows msvc
 cmake --install build --prefix /usr/local    # linux 
 
 # vcpkg（port 定义随仓库提供，可作为 overlay 使用；
-# 合并进官方 vcpkg 后可直接 vcpkg install coronet）
-vcpkg install coronet --overlay-ports=packaging/vcpkg/ports
+# 合并进官方 vcpkg 后可直接 vcpkg install lsqyling-coronet）
+vcpkg install lsqyling-coronet --overlay-ports=packaging/vcpkg/ports
 
 # how to use
 find_package(coronet CONFIG REQUIRED)
