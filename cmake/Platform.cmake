@@ -2,6 +2,8 @@
 # Platform-specific settings for coronet
 # ============================================================
 
+set(CORONET_THREADS_ENABLED OFF)
+
 if(WIN32)
     # Windows: IOCP proactor
     target_compile_definitions(coronet PUBLIC CORONET_PLATFORM_WINDOWS)
@@ -25,6 +27,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "OHOS")
     # Threads (required for std::thread)
     find_package(Threads REQUIRED)
     target_link_libraries(coronet PUBLIC Threads::Threads)
+    set(CORONET_THREADS_ENABLED ON)
 
     # Optional: raw liburing for liburing_tests
     find_package(LibUring QUIET)

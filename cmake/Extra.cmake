@@ -2,6 +2,12 @@
 # External dependencies (extern/ or FetchContent)
 # ============================================================
 
+# Dependency markers used by the installed coronetConfig.cmake to find the
+# imported targets that the exported coronet target references.
+set(CORONET_TLS_ENABLED OFF)
+set(CORONET_LIBURINGCXX_SYSTEM OFF)
+set(CORONET_MIMALLOC_ENABLED OFF)
+
 # ---- Shared FetchContent download cache ----
 # 固定使用 extern/_deps-<OS>/（gitignored），同一 OS 下所有 build 目录共享一份
 # 下载缓存，避免每个新 build 目录都重新下载全部依赖。
@@ -22,6 +28,7 @@ if(CORONET_IOURING)
     find_package(liburingcxx QUIET)
     if(liburingcxx_FOUND)
         target_link_libraries(coronet PUBLIC liburingcxx::liburingcxx)
+        set(CORONET_LIBURINGCXX_SYSTEM ON)
         message(STATUS "coronet: using system liburingcxx (find_package)")
     else()
         # 2. Fallback: FetchContent 从 GitHub 下载
@@ -64,6 +71,7 @@ if(CORONET_WITH_TLS)
     if(OpenSSL_FOUND)
         target_link_libraries(coronet PUBLIC OpenSSL::SSL OpenSSL::Crypto)
         target_compile_definitions(coronet PUBLIC CORONET_HAS_TLS)
+        set(CORONET_TLS_ENABLED ON)
         message(STATUS "coronet: TLS enabled (system OpenSSL ${OpenSSL_VERSION})")
     else()
         # 2. Fallback: FetchContent 下载 OpenSSL 源码并编译
@@ -102,6 +110,7 @@ if(CORONET_WITH_TLS)
 
         target_link_libraries(coronet PUBLIC OpenSSL::SSL OpenSSL::Crypto)
         target_compile_definitions(coronet PUBLIC CORONET_HAS_TLS)
+        set(CORONET_TLS_ENABLED ON)
         message(STATUS "coronet: TLS enabled (bundled OpenSSL via FetchContent)")
     endif()
 endif()
@@ -112,6 +121,7 @@ if(CORONET_USE_MIMALLOC)
     if(mimalloc_FOUND)
         target_link_libraries(coronet PUBLIC mimalloc)
         target_compile_definitions(coronet PUBLIC CORONET_USE_MIMALLOC)
+        set(CORONET_MIMALLOC_ENABLED ON)
         message(STATUS "coronet: using mimalloc")
     else()
         message(WARNING "coronet: CORONET_USE_MIMALLOC=ON but mimalloc not found")
