@@ -149,8 +149,12 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --prefix D:/dev/local # windows msvc 
 cmake --install build --prefix /usr/local    # linux 
 
+# vcpkg（port 定义随仓库提供，可作为 overlay 使用；
+# 合并进官方 vcpkg 后可直接 vcpkg install coronet）
+vcpkg install coronet --overlay-ports=packaging/vcpkg/ports
+
 # how to use
-find_package(coronet REQUIRED)
+find_package(coronet CONFIG REQUIRED)
 add_executable(your_timer your_timer.cpp)
 target_link_libraries(your_timer PRIVATE coronet::coronet)
 ```
@@ -629,8 +633,9 @@ flowchart LR
 |:-----|:---:|------|:---:|
 | `main` / `master` | **自动 OFF** | 仅库 (`coronet`) | 可选 |
 | `develop` / 其他 | **自动 ON** | 库 + 测试 + 示例 + 基准 + 压测 | **必须** |
+| 源代码包（无 `.git`） | **自动 OFF** | 仅库 (`coronet`) | 可选 |
 
-CMake 配置时会自动执行 `git rev-parse --abbrev-ref HEAD` 检测当前分支，`main`/`master` 默认关闭开发模式，其余分支默认开启。**同一份代码，不同分支自动走不同默认值**，无需手动修改 `Option.cmake`。
+CMake 配置时会自动执行 `git rev-parse --abbrev-ref HEAD` 检测当前分支，`main`/`master` 默认关闭开发模式，其余分支默认开启；没有 `.git` 的源代码包（如 vcpkg 拉取的 release tarball）默认关闭。**同一份代码，不同分支自动走不同默认值**，无需手动修改 `Option.cmake`。
 
 `CORONET_DEVELOPER_MODE` 是一个批量开关，会同时开启 `CORONET_BUILD_{TESTS,BENCHMARKS,STRESS_TESTS,EXAMPLES}`。使用者可以根据需要单独控制：
 
@@ -656,13 +661,16 @@ cmake -S . -B build -G Ninja -DCORONET_DEVELOPER_MODE=OFF -DCORONET_BUILD_TESTS=
 | 选项 | 默认 | 说明 |
 |------|:---:|------|
 | `CORONET_DEVELOPER_MODE` | auto* | 批量开启测试/示例/基准/压测（自动检测 git 分支） |
+| `CORONET_WITH_TLS` | ON | 启用 TLS（需要 OpenSSL） |
 | `CORONET_IOURING` | OFF | 启用 io_uring 替代 epoll |
+| `CORONET_NATIVE_ARCH` | OFF | Release 下启用 `-march=native`（仅本机使用，不可用于分发包） |
+| `CORONET_USE_MIMALLOC` | OFF | 使用 mimalloc 作为默认分配器 |
 | `CORONET_BUILD_TESTS` | OFF | 单元测试 (gtest) |
 | `CORONET_BUILD_BENCHMARKS` | OFF | 微基准 (Google Benchmark) |
 | `CORONET_BUILD_STRESS_TESTS` | OFF | 压力测试 |
 | `CORONET_BUILD_EXAMPLES` | OFF | 示例程序 |
 
-> \* `main`/`master` 分支自动 OFF，其余分支自动 ON；可通过 `-DCORONET_DEVELOPER_MODE=ON/OFF` 手动覆盖
+> \* `main`/`master` 分支及无 `.git` 的源代码包自动 OFF，其余分支自动 ON；可通过 `-DCORONET_DEVELOPER_MODE=ON/OFF` 手动覆盖
 
 ---
 
