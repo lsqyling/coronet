@@ -149,8 +149,8 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --prefix D:/dev/local # windows msvc 
 cmake --install build --prefix /usr/local    # linux 
 
-# vcpkg（port 定义随仓库提供，可作为 overlay 使用；
-# 合并进官方 vcpkg 后可直接 vcpkg install lsqyling-coronet）
+# vcpkg（官方 port: lsqyling-coronet，已通过 vcpkg CI 验证；
+# 合并后可直接 `vcpkg install lsqyling-coronet`，合并前使用仓库内 overlay）
 vcpkg install lsqyling-coronet --overlay-ports=packaging/vcpkg/ports
 
 # how to use
@@ -158,6 +158,8 @@ find_package(coronet CONFIG REQUIRED)
 add_executable(your_timer your_timer.cpp)
 target_link_libraries(your_timer PRIVATE coronet::coronet)
 ```
+
+> **vcpkg**：官方 port `lsqyling-coronet` 已提交（[microsoft/vcpkg#55860](https://github.com/microsoft/vcpkg/pull/55860)），Linux/Windows 构建已在 vcpkg CI 中通过；合并后可直接执行 `vcpkg install lsqyling-coronet`，合并前请使用上方 overlay 命令。
 
 ## 📖 30 秒示例
 
